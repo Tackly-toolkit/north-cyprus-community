@@ -80,6 +80,11 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .fn-balls .fly{position:relative;z-index:3;animation:fnfly .6s cubic-bezier(.3,.9,.4,1.1)}
 @keyframes fnfly{from{transform:translate(var(--dx),var(--dy)) scale(1.5)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){.fn-mix i{animation:none}}
+.fn-rb .grow{flex:1 1 110px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:699px){.fn-v .fn-room{min-height:90px!important;max-height:calc(100dvh - 528px)!important}}
+@media(max-width:380px){.fn-v .fn-room{max-height:calc(100dvh - 572px)!important}}
+@media(min-width:400px) and (max-width:699px){.fn-v .fn-room{max-height:calc(100dvh - 550px)!important}}
+@media(max-height:700px){.fn-v .fn-call small{display:none}.fn-v .fn-call{padding:3px 8px}.fn-v .fn-call b{font-size:15px}.fn-v .fn-tray2{padding:3px 8px;font-size:11.5px}.fn-v .fn-mates{padding:2px 8px}}
 @media(max-height:720px){.fn-mix{height:88px;margin-top:6px}.fn-mix b{width:70px;height:70px;margin:-35px 0 0 -35px;font-size:44px}.fn-balls{margin:8px 0 4px;gap:10px}.fn-balls span{width:44px;height:44px;font-size:24px}.fn-v .fn-rev{padding:8px 10px}}
 .fn-revd{display:flex;gap:8px;justify-content:center;margin:10px 0}
 .fn-revd span{width:56px;height:68px;border-radius:10px;background:#ead9b8;display:grid;place-items:center;font:800 34px/1 ui-monospace,monospace;border:2px dashed #c9a676;color:#8a6a4f}
@@ -118,7 +123,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .fn-v .fn-drum{width:64px;height:auto;margin:0;flex:none}
 .fn-fair{margin:0 4px;font-size:12.5px;color:#fff3dc;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .fn-v .fn-rev{margin-top:0}.fn-v .fn-join{margin-top:0}
-@media(min-width:700px){.fn-v .fn-room{max-height:calc(100dvh - 770px)}.fn-book{gap:12px}.fn-book .fn-tk{padding:6px;border-radius:14px}.fn-r{gap:4px;margin-bottom:4px}.fn-book .fn-c{border-radius:7px;font-size:clamp(15px,2.4vw,22px)}.fn-m .ph{width:44px;height:44px}.fn-m i{font-size:12px;max-width:60px}}
+@media(min-width:700px){.fn-v .fn-room{max-height:calc(100dvh - 792px)}.fn-book{gap:12px}.fn-book .fn-tk{padding:6px;border-radius:14px}.fn-r{gap:4px;margin-bottom:4px}.fn-book .fn-c{border-radius:7px;font-size:clamp(15px,2.4vw,22px)}.fn-m .ph{width:44px;height:44px}.fn-m i{font-size:12px;max-width:60px}}
 @media(min-width:1000px){#ov .wrap:has(.fn-v){max-width:1240px}.fn-v{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start;padding:14px;border-radius:0}.fn-v .fn-room{max-height:none;border-radius:16px}.fn-mates,.fn-also{margin:0}.fn-info{display:block;background:rgba(255,248,234,.95);border-radius:14px;padding:12px 14px;color:#3a2a1e;font-size:14px}.fn-info h4{margin:0 0 6px;font:700 15px Georgia,serif}.fn-info p{margin:0 0 12px;color:#6d5a4a;line-height:1.6}.fn-called{display:none}.fn-v .fn-tab{padding:0}.fn-book .fn-c{font-size:clamp(14px,1.45vw,20px)}}
 .fn-seg{display:flex;gap:8px;flex-wrap:wrap}.fn-seg button{flex:1;min-width:64px}
 </style>`);
@@ -195,7 +200,7 @@ function funNext(){
 }
 function funNm(id){const x=FUN.st&&(FUN.st.seats||[]).find(y=>y.id===id);try{return x&&x.clip?sb.storage.from('fun').getPublicUrl(x.clip).data.publicUrl:null}catch(e){return null}}
 function funPre(list){list.forEach(f=>{if(!f||FAUD[f])return;try{const a=new Audio(/^https?:/.test(f)?f:FV+f+'.mp3');a.preload='auto';a.load();FAUD[f]=a}catch(e){}})}
-function funPreAll(game){funPre(['welcome_name','welcome_all','eyes_down','stage_1','stage_2','stage_3','bingo_valid','bingo_line','bingo_house','bingo_no','bingo_check','congrats','cheer','goodnight','goodbye_day','how_to','round_new','raffle_intro','raffle_fair','raffle_spin','raffle_ticket','raffle_winner','raffle_close','raffle_n1','raffle_n2','raffle_n3','raffle_n4','prize_1','prize_next','open_'+funVar(),'close_'+funVar(1)]);try{if(!FAUD._clap){FAUD._clap=new Audio(FV+'applause.mp3');FAUD._clap.preload='auto';FAUD._clap.load()}}catch(e){}
+function funPreAll(game){funPre(['welcome_name','welcome_all','eyes_down','stage_1','stage_2','stage_3','bingo_valid','bingo_line','bingo_house','bingo_no','bingo_check','congrats','cheer','goodnight','goodbye_day','how_to','round_new','raffle_intro','raffle_fair','raffle_spin','raffle_ticket','raffle_winner','raffle_close','raffle_n1','raffle_n2','raffle_n3','raffle_n4','prize_1','prize_next','open_'+funVar(),'close_'+funVar(1)].concat(game==='bingo'?[1,2,3,4,5,6,7,8,9,10].map(i=>'lead_'+i):[]));try{if(!FAUD._clap){FAUD._clap=new Audio(FV+'applause.mp3');FAUD._clap.preload='auto';FAUD._clap.load()}}catch(e){}
  const rest=game==='raffle'?[0,1,2,3,4,5,6,7,8,9].map(d=>'digit_'+d):Array.from({length:90},(_,i)=>['nick_'+(i+1),'num_'+(i+1)]).flat();let i=0;clearInterval(FUN.preT);FUN.preT=setInterval(()=>{if(i>=rest.length||!FUN.id)return clearInterval(FUN.preT);funPre(rest.slice(i,i+4));i+=4},350)}
 function funClap(){try{const a=FAUD._clap||(FAUD._clap=new Audio(FV+'applause.mp3'));a.currentTime=0;a.volume=Math.max(0,Math.min(1,.95*(FUN.vol==null?1:FUN.vol)));a.play().catch(()=>{})}catch(e){}}
 function funRoll(i,dur){funRollStop();if(!FUN.rev)return;FUN.rev.roll=i;funPaint();const t0=Date.now(),fin=FUN.rev.d[i];dur=dur||1600;let last=-1;
@@ -209,12 +214,12 @@ async function funEnterRoom(id){
  FUN.id=id;FUN.st=null;FUN.seen={calls:-1,draws:-1,claim:null,stage:null,ann:null,live:false};FUN.q=[];FUN.zoom=true;FUN.fair=false;FUN.rev=null;FUN.spin=false;FUN.hide=null;FUN.over=null;FUN.skip=false;
  try{FUN.tix=(await frpc('fun_my_tickets',{p_night:id}))||[]}catch(e){FUN.tix=[]}
  try{FUN.marks=JSON.parse(localStorage.getItem('fn-m-'+id)||'{}')}catch(e){FUN.marks={}}
- await funSync(true);push('funroom',{id});
+ await funSync(true);push('funroom',{id});funUnlock();funAmb(true);
  funPreAll(FUN.st&&FUN.st.game);(FUN.st&&FUN.st.seats||[]).forEach(x=>funPre([funNm(x.id)]));FUN.wl={at:Date.now(),n:1};const h=new Date().getHours(),mine=funNm(FUN.st&&FUN.st.me);funSay([h>=5&&h<12?'welcome_morning':h>=12&&h<17?'welcome_afternoon':'welcome_evening',300].concat(mine?['welcome_name',mine]:['welcome_all']));
  clearInterval(FUN.timer);FUN.timer=setInterval(()=>funSync(),4000);
  try{if(FUN.ch)sb.removeChannel(FUN.ch);FUN.ch=sb.channel('fun:'+id).on('broadcast',{event:'tick'},()=>funSync()).subscribe()}catch(e){}
 }
-function funLeave(){FUN.bye=false;clearInterval(FUN.timer);FUN.timer=null;try{if(FUN.ch)sb.removeChannel(FUN.ch)}catch(e){}FUN.ch=null;funTalkOff();funRollStop();funTut(false);FUN.rev=null;FUN.q=[];FUN.id=null}
+function funLeave(){FUN.bye=false;funAmb(false);clearInterval(FUN.timer);FUN.timer=null;try{if(FUN.ch)sb.removeChannel(FUN.ch)}catch(e){}FUN.ch=null;funTalkOff();funRollStop();funTut(false);FUN.rev=null;FUN.q=[];FUN.id=null}
 const _pop10=pop;pop=function(){const t=S.stack[S.stack.length-1];if(t&&t.v==='funroom')funLeave();return _pop10.apply(this,arguments)};
 const _popall10=popall;popall=function(){if(S.stack.some(x=>x.v==='funroom'))funLeave();return _popall10.apply(this,arguments)};
 ACT.pop=()=>pop();ACT.popall=()=>popall();
@@ -232,7 +237,7 @@ async function funSync(first){
   if(st.round!==sn.round){sn.round=st.round;sn.calls=st.calls.length;sn.stage=s.stage;sn.joining=!!s.joining;FUN.marks={};try{localStorage.removeItem('fn-m-'+FUN.id)}catch(e){}FUN.tix=[];FUN.skip=false;funSay(['round_new']);funTix()}
   if(sn.joining&&!s.joining){funSay(['eyes_down',300,'stage_1'])}sn.joining=!!s.joining;
   if(s.stage!==sn.stage&&sn.live){sn.stage=s.stage;funSay(['stage_'+(s.stage||1)])}
-  if(st.calls.length>sn.calls){const n=st.calls[st.calls.length-1];sn.calls=st.calls.length;funSay(['nick_'+n,350,'num_'+n])}
+  if(st.calls.length>sn.calls){const n=st.calls[st.calls.length-1];sn.calls=st.calls.length;const k=st.calls.length,ld=k>1?['lead_'+((k*7+String(FUN.id||'').length)%10+1),220]:[];funSay(ld.concat(['nick_'+n,420,'num_'+n]))}
   if(st.claim&&st.claim.id!==sn.claim){sn.claim=st.claim.id;const c=st.claim,mine=c.user===st.me;
    if(c.valid){FUN.over={h:mine?'BINGO! You won!':'We have a winner!',p:`${esc(c.name||'')} wins the ${['one line','two lines','full house'][c.stage-1]} game.`,win:c.user};funClap();funConfetti();funSay(['bingo_valid'].concat(funNm(c.user)||[],c.stage===3?['bingo_house']:['bingo_line','congrats'],['cheer']),()=>{});funSfx('win');funConfetti()}
    else if(mine){FUN.over={h:'Not yet',p:'That card is not quite there. On we go.'};funSay(['bingo_no'])}
@@ -301,7 +306,7 @@ V.funroom=function(){
   side=`<div class="fn-info"><h4>Tonight's prizes</h4>${prizes}</div>`;
  }
  return {t:esc(st.name),b:`<div class="fn-v"><div class="fn-left"><div class="fn-room"><div class="fn-stage"><img class="bg" src="${FI}${R.img}" alt="">${frames}</div>
- <div class="fn-rb"><span class="grow">🎙 ${host?esc(host)+' is your host · George calling':'George, your host'}${quiet?' · <b>The host is speaking</b>':''}</span>${R.t.length>1?`<button class="fn-chip" data-act="funtables">Change table</button>`:''}${canTalk?`<button class="fn-chip ${talkOn?'on':''}" data-act="funtalk">${talkOn?'Table talk: on':'Table talk: off'}</button>${talkOn?`<button class="fn-chip ${FUN.talk.mic?'':'off'}" data-act="funmic">${FUN.talk.mic?'Mic on':'Mic muted'}</button>`:''}`:''}</div></div>
+ <div class="fn-rb"><span class="grow">🎙 ${host?esc(host)+' is your host · George calling':'George, your host'}${quiet?' · <b>The host is speaking</b>':''}</span><button class="fn-chip" data-act="funamb" aria-label="Background music" style="${funAmbWanted()?'':'opacity:.6'}">♪ ${funAmbWanted()?'on':'off'}</button>${R.t.length>1?`<button class="fn-chip" data-act="funtables">Change table</button>`:''}${canTalk?`<button class="fn-chip ${talkOn?'on':''}" data-act="funtalk">${talkOn?'Table talk: on':'Table talk: off'}</button>${talkOn?`<button class="fn-chip ${FUN.talk.mic?'':'off'}" data-act="funmic">${FUN.talk.mic?'Mic on':'Mic muted'}</button>`:''}`:''}</div></div>
  ${mates}${extra.length?`<div class="fn-also">Also here: ${extra.map(x=>esc((x.name||'').split(' ')[0])).join(', ')}</div>`:''}${side}</div>
  <div class="fn-tab">${game}</div></div>
  ${FUN.over?`<div class="fn-over"><div class="bx"><h3>${FUN.over.h}</h3><p>${FUN.over.p}</p></div></div>`:''}`};
@@ -363,7 +368,18 @@ ACT.funtalk=async()=>{
 };
 function funTalkOff(){const tk=FUN.talk;if(tk.ch){try{tk.ch.send({type:'broadcast',event:'bye',payload:{from:FUN.st&&FUN.st.me}});sb.removeChannel(tk.ch)}catch(e){}}Object.values(tk.peers).forEach(p=>{try{p.pc.close();p.a.srcObject=null}catch(e){}});if(tk.stream)tk.stream.getTracks().forEach(t=>t.stop());tk.on=false;tk.peers={};tk.stream=null;tk.ch=null}
 ACT.funmic=()=>{FUN.talk.mic=!FUN.talk.mic;funTalkRules();renderOv(true)};
-function funDuck(on){FUN.talk.duck=on;funTalkRules()}
+function funDuck(on){FUN.talk.duck=on;funTalkRules();funAmbLevel()}
+/* soft cafe music under the room, so the gaps between numbers are never silent */
+const FAMB={on:false,buf:null,src:null,gain:null,loading:false};
+function funAmbWanted(){try{return localStorage.getItem('fn-amb')!=='0'}catch(e){return true}}
+function funAmbLevel(){if(!FAMB.gain||!FAC)return;const v=FAMB.on?(FUN.talk&&FUN.talk.duck?0.07:0.16):0;try{FAMB.gain.gain.cancelScheduledValues(FAC.currentTime);FAMB.gain.gain.setTargetAtTime(v,FAC.currentTime,0.35)}catch(e){}}
+async function funAmb(on){FAMB.on=!!on&&funAmbWanted();
+ if(!FAMB.on){funAmbLevel();const sr=FAMB.src;FAMB.src=null;if(sr)setTimeout(()=>{try{sr.stop()}catch(e){}},900);return}
+ if(!FAC||FAMB.src||FAMB.loading)return funAmbLevel();
+ try{if(!FAMB.buf){FAMB.loading=true;const r=await fetch(FV+'room_cafe.mp3');FAMB.buf=await new Promise(async(ok,no)=>FAC.decodeAudioData(await r.arrayBuffer(),ok,no));FAMB.loading=false}
+  if(!FAMB.on||FAMB.src)return;FAMB.gain=FAMB.gain||FAC.createGain();FAMB.gain.gain.value=0;FAMB.gain.connect(FAC.destination);
+  const sr=FAC.createBufferSource();sr.buffer=FAMB.buf;sr.loop=true;sr.connect(FAMB.gain);sr.start();FAMB.src=sr;funAmbLevel()}catch(e){FAMB.loading=false}}
+ACT.funamb=()=>{const w=!funAmbWanted();try{localStorage.setItem('fn-amb',w?'1':'0')}catch(e){}funUnlock();funAmb(w&&!!FUN.id);toast(w?'Background music on':'Background music off');funPaint()};
 function funTalkRules(){
  const tk=FUN.talk;if(!tk.on)return;const s=(FUN.st&&FUN.st.state)||{},me=FUN.st&&FUN.st.me,quiet=!!s.quiet||s.talk!==true,hm=(s.muted||[]).includes(me);
  if(s.talk!==true){funTalkOff();return}
