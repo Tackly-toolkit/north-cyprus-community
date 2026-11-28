@@ -224,20 +224,21 @@ const _pop10=pop;pop=function(){const t=S.stack[S.stack.length-1];if(t&&t.v==='f
 const _popall10=popall;popall=function(){if(S.stack.some(x=>x.v==='funroom'))funLeave();return _popall10.apply(this,arguments)};
 ACT.pop=()=>pop();ACT.popall=()=>popall();
 function funVar(k){const h=[...String(FUN.id||'')].reduce((a,c,i)=>(a*31+c.charCodeAt(0)*(k?i+7:1))%100003,k?17:5);return 'abcdefghijkl'[h%12]}
+function funSndSync(){const k=JSON.stringify(funSnd());if(k===FUN.sndk)return;FUN.sndk=k;if(FAMB.want)funAmb(true)}
 async function funSync(first){
  if(!FUN.id)return;let st;try{st=await frpc('fun_state',{p_night:FUN.id})}catch(e){return}
- if(!st||st.closed){if(!first&&FUN.st&&!FUN.bye){FUN.bye=true;funRollStop();funTut(false);const h=new Date().getHours();toast('That is the end. George is saying goodbye…');funSay(['close_'+funVar(1),350,h>=5&&h<17?'goodbye_day':'goodnight'],()=>{toast('The night has finished. Thank you for playing!');const t=S.stack[S.stack.length-1];if(t&&t.v==='funroom')pop()})}return}
- const prev=FUN.st,sn=FUN.seen;FUN.st=st;const s=st.state||{};
+ if(!st||st.closed){if(!first&&FUN.st&&!FUN.bye){FUN.bye=true;funRollStop();funTut(false);const h=new Date().getHours();toast('That is the end. George is saying goodbye…');funSay((funSnd().jokes===false?[]:['close_'+funVar(1),350]).concat([h>=5&&h<17?'goodbye_day':'goodnight']),()=>{toast('The night has finished. Thank you for playing!');const t=S.stack[S.stack.length-1];if(t&&t.v==='funroom')pop()})}return}
+ const prev=FUN.st,sn=FUN.seen;FUN.st=st;const s=st.state||{};funSndSync();
  if(sn.calls<0){sn.calls=st.calls.length;sn.draws=st.draws.length;sn.claim=st.claim&&st.claim.id;sn.stage=s.stage;sn.ann=s.announce&&s.announce.ts;sn.live=st.status==='live';sn.round=st.round;sn.joining=!!s.joining;sn.ids={};st.seats.forEach(x=>sn.ids[x.id]=1)}
  if(sn.ids){const nw=[];st.seats.forEach(x=>{if(sn.ids[x.id])return;sn.ids[x.id]=1;const u=funNm(x.id);if(u){funPre([u]);if(st.status!=='live'&&x.id!==st.me)nw.push(u)}});
   /* names flow one after another; "Welcome" is only said now and then, not before every name */
   if(nw.length){const w=FUN.wl||(FUN.wl={at:0,n:0}),say=Date.now()-w.at>20000||w.n>=4;if(say)w.n=0;w.n+=nw.length;w.at=Date.now();funSay((say?['welcome_name']:[]).concat(nw.flatMap((u,i)=>i?[120,u]:[u])))}}
- if(st.status==='live'&&!sn.live){sn.live=true;sn.stage=s.stage;let tut=false;try{tut=st.game==='bingo'&&FUN.tix.length&&!localStorage.getItem('fn-tut-'+FUN.id);if(tut)localStorage.setItem('fn-tut-'+FUN.id,'1')}catch(e){}let op=[];try{if(!(st.calls||[]).length&&!(st.draws||[]).length&&!localStorage.getItem('fn-op-'+FUN.id)){localStorage.setItem('fn-op-'+FUN.id,'1');op=['open_'+funVar(),450]}}catch(e){}funSay(op.concat(st.game==='bingo'?(tut?[()=>funTut(true),'how_to',()=>funTut(false),300]:[]).concat(['eyes_down',300,'stage_'+(s.stage||1)]):['raffle_intro',300,'raffle_fair']));if(st.game==='raffle')FUN.fair=true}
+ if(st.status==='live'&&!sn.live){sn.live=true;sn.stage=s.stage;let tut=false;try{tut=st.game==='bingo'&&FUN.tix.length&&!localStorage.getItem('fn-tut-'+FUN.id);if(tut)localStorage.setItem('fn-tut-'+FUN.id,'1')}catch(e){}let op=[];try{if(!(st.calls||[]).length&&!(st.draws||[]).length&&funSnd().jokes!==false&&!localStorage.getItem('fn-op-'+FUN.id)){localStorage.setItem('fn-op-'+FUN.id,'1');op=['open_'+funVar(),450]}}catch(e){}funSay(op.concat(st.game==='bingo'?(tut?[()=>funTut(true),'how_to',()=>funTut(false),300]:[]).concat(['eyes_down',300,'stage_'+(s.stage||1)]):['raffle_intro',300,'raffle_fair']));if(st.game==='raffle')FUN.fair=true}
  if(st.game==='bingo'){
   if(st.round!==sn.round){sn.round=st.round;sn.calls=st.calls.length;sn.stage=s.stage;sn.joining=!!s.joining;FUN.marks={};try{localStorage.removeItem('fn-m-'+FUN.id)}catch(e){}FUN.tix=[];FUN.skip=false;funSay(['round_new']);funTix()}
   if(sn.joining&&!s.joining){funSay(['eyes_down',300,'stage_1'])}sn.joining=!!s.joining;
   if(s.stage!==sn.stage&&sn.live){sn.stage=s.stage;funSay(['stage_'+(s.stage||1)])}
-  if(st.calls.length>sn.calls){const n=st.calls[st.calls.length-1];sn.calls=st.calls.length;const k=st.calls.length,ld=k>1?['lead_'+((k*7+String(FUN.id||'').length)%10+1),220]:[];funSay(ld.concat(['nick_'+n,420,'num_'+n]))}
+  if(st.calls.length>sn.calls){const n=st.calls[st.calls.length-1];sn.calls=st.calls.length;const k=st.calls.length,le=funSnd().lead==null?1:+funSnd().lead,ld=le>0&&k>1&&k%le===0?['lead_'+((k*7+String(FUN.id||'').length)%10+1),220]:[];funSay(ld.concat(['nick_'+n,420,'num_'+n]))}
   if(st.claim&&st.claim.id!==sn.claim){sn.claim=st.claim.id;const c=st.claim,mine=c.user===st.me;
    if(c.valid){FUN.over={h:mine?'BINGO! You won!':'We have a winner!',p:`${esc(c.name||'')} wins the ${['one line','two lines','full house'][c.stage-1]} game.`,win:c.user};funClap();funConfetti();funSay(['bingo_valid'].concat(funNm(c.user)||[],c.stage===3?['bingo_house']:['bingo_line','congrats'],['cheer']),()=>{});funSfx('win');funConfetti()}
    else if(mine){FUN.over={h:'Not yet',p:'That card is not quite there. On we go.'};funSay(['bingo_no'])}
@@ -370,16 +371,20 @@ function funTalkOff(){const tk=FUN.talk;if(tk.ch){try{tk.ch.send({type:'broadcas
 ACT.funmic=()=>{FUN.talk.mic=!FUN.talk.mic;funTalkRules();renderOv(true)};
 function funDuck(on){FUN.talk.duck=on;funTalkRules();funAmbLevel()}
 /* soft cafe music under the room, so the gaps between numbers are never silent */
-const FAMB={on:false,buf:null,src:null,gain:null,loading:false};
+const FAMB={on:false,buf:{},src:null,gain:null,loading:false,kind:null};
+function funSnd(){return (FUN.st&&FUN.st.state&&FUN.st.state.sound)||{}}
 function funAmbWanted(){try{return localStorage.getItem('fn-amb')!=='0'}catch(e){return true}}
-function funAmbLevel(){if(!FAMB.gain||!FAC)return;const v=FAMB.on?(FUN.talk&&FUN.talk.duck?0.07:0.16):0;try{FAMB.gain.gain.cancelScheduledValues(FAC.currentTime);FAMB.gain.gain.setTargetAtTime(v,FAC.currentTime,0.35)}catch(e){}}
-async function funAmb(on){FAMB.on=!!on&&funAmbWanted();
- if(!FAMB.on){funAmbLevel();const sr=FAMB.src;FAMB.src=null;if(sr)setTimeout(()=>{try{sr.stop()}catch(e){}},900);return}
+function funAmbKind(){const a=funSnd().amb;return a==='off'?null:a==='music'?'music':'cafe'}
+function funAmbLevel(){if(!FAMB.gain||!FAC)return;const m=[0,0.55,1,1.7][+funSnd().vol||2]||1,v=FAMB.on?(FUN.talk&&FUN.talk.duck?0.07:0.16)*m:0;try{FAMB.gain.gain.cancelScheduledValues(FAC.currentTime);FAMB.gain.gain.setTargetAtTime(v,FAC.currentTime,0.35)}catch(e){}}
+function funAmbStop(){const sr=FAMB.src;FAMB.src=null;FAMB.kind=null;if(sr)setTimeout(()=>{try{sr.stop()}catch(e){}},900)}
+async function funAmb(on){const kind=funAmbKind();FAMB.want=!!on;FAMB.on=!!on&&funAmbWanted()&&!!kind;
+ if(!FAMB.on){funAmbLevel();return funAmbStop()}
+ if(FAMB.src&&FAMB.kind!==kind){try{FAMB.src.stop()}catch(e){}FAMB.src=null}
  if(!FAC||FAMB.src||FAMB.loading)return funAmbLevel();
- try{if(!FAMB.buf){FAMB.loading=true;const r=await fetch(FV+'room_cafe.mp3');FAMB.buf=await new Promise(async(ok,no)=>FAC.decodeAudioData(await r.arrayBuffer(),ok,no));FAMB.loading=false}
-  if(!FAMB.on||FAMB.src)return;FAMB.gain=FAMB.gain||FAC.createGain();FAMB.gain.gain.value=0;FAMB.gain.connect(FAC.destination);
-  const sr=FAC.createBufferSource();sr.buffer=FAMB.buf;sr.loop=true;sr.connect(FAMB.gain);sr.start();FAMB.src=sr;funAmbLevel()}catch(e){FAMB.loading=false}}
-ACT.funamb=()=>{const w=!funAmbWanted();try{localStorage.setItem('fn-amb',w?'1':'0')}catch(e){}funUnlock();funAmb(w&&!!FUN.id);toast(w?'Background music on':'Background music off');funPaint()};
+ try{if(!FAMB.buf[kind]){FAMB.loading=true;const r=await fetch(FV+'room_'+kind+'.mp3'),ab=await r.arrayBuffer();FAMB.buf[kind]=await new Promise((ok,no)=>FAC.decodeAudioData(ab,ok,no));FAMB.loading=false}
+  if(!FAMB.on||FAMB.src||funAmbKind()!==kind)return;if(!FAMB.gain){FAMB.gain=FAC.createGain();FAMB.gain.gain.value=0;FAMB.gain.connect(FAC.destination)}
+  const sr=FAC.createBufferSource();sr.buffer=FAMB.buf[kind];sr.loop=true;sr.connect(FAMB.gain);sr.start();FAMB.src=sr;FAMB.kind=kind;funAmbLevel()}catch(e){FAMB.loading=false}}
+ACT.funamb=()=>{const w=!funAmbWanted();try{localStorage.setItem('fn-amb',w?'1':'0')}catch(e){}funUnlock();funAmb(!!FUN.id);toast(w?'Background music on':'Background music off');funPaint()};
 function funTalkRules(){
  const tk=FUN.talk;if(!tk.on)return;const s=(FUN.st&&FUN.st.state)||{},me=FUN.st&&FUN.st.me,quiet=!!s.quiet||s.talk!==true,hm=(s.muted||[]).includes(me);
  if(s.talk!==true){funTalkOff();return}

@@ -1365,3 +1365,14 @@ begin
   end loop;
   return jsonb_build_object('ok', true, 'owes', not pre, 'amount', amt);
 end $$;
+
+-- sound controls for the host (background sound, lead-ins, jokes, shortest gap between numbers)
+create or replace function public.fun_host_set(p_night uuid, p_key text, p_value jsonb)
+ returns void language plpgsql security definer set search_path to 'public'
+as $function$
+begin
+  if not public.is_admin() then raise exception 'Admins only'; end if;
+  if p_key not in ('quiet','talk','muted','announce','autocall','paused','locked','sound') then raise exception 'Unknown control'; end if;
+  if p_key = 'sound' and (p_value is null or jsonb_typeof(p_value) <> 'object' or length(p_value::text) > 300) then raise exception 'Sound settings are not valid'; end if;
+  update public.fun_nights set state = jsonb_set(coalesce(state,'{}'::jsonb), array[p_key], coalesce(p_value,'null'::jsonb)) where id = p_night;
+end $function$;
