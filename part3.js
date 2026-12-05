@@ -287,7 +287,7 @@ function renderSheet(){
 function sosRow(l,n,s,nc){return `<div class="card row" style="box-shadow:none;background:var(--bg)"><div class="grow"><div class="xs mut">${l}</div><div class="h2">${n}</div>${s?`<div class="xs mut">${s}</div>`:''}</div>${nc?'':`<button class="btn soft" data-act="copy" data-t="${n}">${ic('copy','s')}${T('copy')}</button>`}</div>`}
 const MF=v=>`<label class="f" for="c-m">${T(v?'cr_vid':'cr_media')}</label><input id="c-m" type="file" accept="${v?'video/*':'image/*,video/*'}"><div id="c-pv" style="margin-top:8px"></div>`;
 const SH={
-lang(){return `<h2 class="h2" style="margin-bottom:12px">${T('lang')}</h2><div class="stack">${NATIVE.map((n,i)=>`<button class="listrow" data-act="setlang" data-id="${i}"><span class="grow"><b>${n}</b></span>${S.L===i?ic('check'):''}</button>`).join('')}</div><b style="display:block;margin:16px 0 0">${T('theme')}</b>${themeSeg()}`},
+lang(){return `<h2 class="h2" style="margin-bottom:12px">${T('lang')}</h2><div class="stack">${NATIVE.map((n,i)=>`<button class="listrow" data-act="setlang" data-id="${i}"><span class="grow"><b>${n}</b></span>${S.L===i?ic('check'):''}</button>`).join('')}<button class="listrow" data-act="txauto"><span class="grow"><b>${T('tx_auto')}</b><div class="xs mut" style="font-weight:400;margin-top:2px">${T('tx_auto_d')}</div></span><b style="color:var(--g)">${txAuto()?T('tx_on'):T('tx_off')}</b></button></div><b style="display:block;margin:16px 0 0">${T('theme')}</b>${themeSeg()}`},
 sos(){return `<div class="row"><span class="lf" style="background:var(--rs);color:var(--r)">${ic('buoy','l')}</span><div><h2 class="h2">${T('sos_t')}</h2><div class="sm mut">${T('sos_d')}</div></div></div><div class="stack" style="margin-top:14px">${sosRow(T('sos_pol'),'112')}${sosRow(T('sos_fire'),'199')}${sosRow(T('sos_wel'),T('sos_wel_n'),'',1)}<button class="btn out block" data-act="buddy">${ic('heart','s')}${T('sos_buddy')}</button></div>`},
 join(){return `<h2 class="h2">${T('j_t')}</h2><p class="mut" style="margin:6px 0 14px">${T('j_d')}</p><div class="stack"><button class="btn block" data-act="signup">${T('j_create')}</button><button class="btn soft block" data-act="demo" data-id="ind">${T('j_demo')}</button><button class="btn line block" data-act="demo" data-id="biz">${T('j_demo_biz')}</button></div>`},
 report(s){if(s.done)return `<div style="text-align:center"><div class="mark" style="margin:0 auto 10px;width:56px;height:56px">${ic('check','l')}</div><p>${T('rep_thanks')}</p><button class="btn block" style="margin-top:14px" data-act="sclose">${T('gotit')}</button></div>`;
@@ -313,16 +313,35 @@ function become(type,name,area,biz,cat,dir){
  if(type==='biz'){S.role='business';if(dir&&!S.dir.some(b=>b.id==='mine'))S.dir.push({id:'mine',n:biz||P.me.n,cat:cat||'home',area:P.me.area,off:'free_consult',x:36,y:71,ver:0,k:''})}else S.role='individual';
 }
 function grabSu(){const u=S.su,g=id=>{const e=$('#'+id);return e?e.value.trim():undefined};const n=g('su-n');if(n!==undefined)u.name=n;const a=g('su-a');if(a!==undefined)u.area=a;const b=g('su-b');if(b!==undefined)u.biz=b;const c=g('su-c');if(c!==undefined)u.cat=c}
-const TX={};
+const TX={},TXQ=[];let TXRUN=0;
+try{const o=JSON.parse(localStorage.getItem('inc_tx')||'{}');Object.keys(o).forEach(k=>{TX[k]=o[k].s?{same:true}:{t:o[k].t,on:true}})}catch(e){}
 const _hk=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'k'+(h>>>0).toString(36)+s.length};
-const U=text=>{text=String(text==null?'':text);const k=_hk(text)+'_'+S.L,x=TX[k];(window.__txsrc=window.__txsrc||{})[k]=text;
- if(!x||!x.on)return esc(text)+(text.trim().length>=3&&/\p{L}/u.test(text)&&!(x&&x.same)?` <button class="txb" data-act="tx" data-k="${k}" data-o="${esc(text.slice(0,0))}">${x&&x.busy?'…':T('tx_btn')}</button>`:'');
- return esc(x.t)+` <button class="txb" data-act="tx" data-k="${k}">${T('tx_orig')}</button>`};
+const txAuto=()=>{try{return localStorage.getItem('inc_txa')!=='0'}catch(e){return true}};
+const txOk=t=>t.trim().length>=3&&/\p{L}/u.test(t);
+if(!txAuto())Object.keys(TX).forEach(k=>{if(TX[k].t!=null)TX[k].on=false});
+/* a cheap guess at the language, so text already in the reader's language is never sent for translation */
+function txGuess(t){if(/[\u0400-\u04FF]/.test(t))return 'ru';if(/[ıİğĞşŞ]/.test(t))return 'tr';if(/[ąćęłńśźżĄĆĘŁŃŚŹŻ]/.test(t))return 'pl';
+ const w=(t.toLowerCase().match(/\b(the|and|is|are|to|for|you|in|of|with|this|that|have|my|we|it|on|all|please|anyone|from|at|be|was|our|your)\b/g)||[]).length;return w>=2&&!/[çöüÇÖÜ]/.test(t)?'en':null}
+function txSave(){try{const ks=Object.keys(TX).filter(k=>TX[k].same||TX[k].t!=null).slice(-500),o={};ks.forEach(k=>{o[k]=TX[k].same?{s:1}:{t:TX[k].t}});localStorage.setItem('inc_tx',JSON.stringify(o))}catch(e){}}
+function txInner(k){const x=TX[k],text=(window.__txsrc||{})[k]||'';
+ if(x&&x.on&&x.t!=null)return esc(x.t)+` <button class="txb" data-act="tx" data-k="${k}">${T('tx_orig')}</button>`;
+ return esc(text)+(txOk(text)&&!(x&&x.same)?` <button class="txb" data-act="tx" data-k="${k}">${x&&x.busy?'…':T('tx_btn')}</button>`:'')}
+function txPaint(k){document.querySelectorAll('[data-txk="'+k+'"]').forEach(e=>{e.innerHTML=txInner(k)})}
+async function txFetch(k,manual){const src=(window.__txsrc||{})[k],x=TX[k];if(!src||!x)return;const lang=LANGS[+k.slice(k.lastIndexOf('_')+1)];
+ try{const r=await sb.functions.invoke('translate',{body:{text:src,target:lang}});const dd=r.data;x.busy=false;
+  if(dd&&dd.text){if(dd.text.trim()===src.trim()||dd.src===lang){x.same=true}else{x.t=dd.text;x.on=true}txSave()}else{delete TX[k];if(manual)toast(T('tx_err'))}}
+ catch(e){x.busy=false;delete TX[k];if(manual){try{toast(T('tx_err'))}catch(_){}}}
+ txPaint(k)}
+function txPump(){while(TXRUN<3&&TXQ.length){const k=TXQ.shift();TXRUN++;txFetch(k).finally(()=>{TXRUN--;txPump()})}}
+const U=text=>{text=String(text==null?'':text);const k=_hk(text)+'_'+S.L;(window.__txsrc=window.__txsrc||{})[k]=text;
+ if(!TX[k]&&txOk(text)&&txAuto()&&S.uid&&!/#fun\b|passcode|fun night|bingo|raffle/i.test(text)){
+  if(txGuess(text)===LANGS[S.L])TX[k]={same:true};else{TX[k]={on:false,busy:true};TXQ.push(k);setTimeout(txPump,0)}}
+ return `<span data-txk="${k}">${txInner(k)}</span>`};
 const ACT={
 noop(){},
-async tx(d){const k=d.k;let x=TX[k];if(x&&x.t!=null){x.on=!x.on;render();return}
-  const src=window.__txsrc&&window.__txsrc[k];if(!src)return;TX[k]=x={on:false,busy:true};render();
-  try{const r=await sb.functions.invoke('translate',{body:{text:src,target:LANGS[S.L]}});const dd=r.data;if(dd&&dd.text){x.busy=false;if(dd.text.trim()===src.trim()||dd.src===LANGS[S.L]){x.same=true}else{x.t=dd.text;x.on=true}}else{x.busy=false;toast&&toast(T('tx_err'))}}catch(e){x.busy=false;try{toast(T('tx_err'))}catch(_){}}render()},
+async tx(d){const k=d.k;let x=TX[k];if(x&&x.t!=null){x.on=!x.on;txPaint(k);return}
+  if(x&&x.busy)return;if(!(window.__txsrc&&window.__txsrc[k]))return;TX[k]={on:false,busy:true};txPaint(k);await txFetch(k,true)},
+txauto(){const w=!txAuto();try{localStorage.setItem('inc_txa',w?'1':'0')}catch(e){}if(!w)Object.keys(TX).forEach(k=>{if(TX[k].t!=null)TX[k].on=false});else Object.keys(TX).forEach(k=>{if(TX[k].t!=null)TX[k].on=true});renderSheet();render()},
 tab(d){S.tab=d.id;S.stack=[];clearClip();renderOv();renderMain();renderTop();renderNav();window.scrollTo(0,0)},
 push(d){push(d.v,{id:d.id})},pop,popall,
 bell(){push('notifs');if(isM()&&S.unread){S.unread=0;renderTop()}},
